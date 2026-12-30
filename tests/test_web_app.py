@@ -122,10 +122,6 @@ class LocalDashboardHTTPTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 403)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class DocumentationDiagramTests(unittest.TestCase):
     def test_architecture_and_workflow_diagrams_are_valid_svg(self):
         repository_root = Path(__file__).resolve().parents[1]
@@ -139,3 +135,7 @@ class DocumentationDiagramTests(unittest.TestCase):
                 self.assertEqual(diagram.tag, svg_namespace + "svg")
                 self.assertTrue(diagram.find(svg_namespace + "title").text)
                 self.assertTrue(diagram.find(svg_namespace + "desc").text)
+
+
+if __name__ == "__main__":
+    unittest.main()

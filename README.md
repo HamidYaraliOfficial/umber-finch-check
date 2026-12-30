@@ -395,9 +395,7 @@ Umber Finch Check فایل‌های محلی برنامه Claude Desktop، رک�
 
 نمودارهای زیر معماری واقعی کد را نشان می‌دهند: موتور اصلی اسکن در Python اجرا می‌شود، راه‌اندازهای Node.js، PHP و Rust فقط آن را فراخوانی می‌کنند و گزارش Glistening Summit جدا از نتیجهٔ اصلی Umber Finch ارائه می‌شود.
 
-![معماری سامانه Umber Finch Check](docs/images/architecture.svg)
-
-![جریان اجرای اسکن Umber Finch Check](docs/images/scan-workflow.svg)
+نمودارهای معماری و جریان اسکن در بخش انگلیسی همین README قابل مشاهده‌اند: [معماری سامانه](docs/images/architecture.svg) · [جریان اسکن](docs/images/scan-workflow.svg).
 
 ## ۲. نتیجه‌ها چگونه تفسیر می‌شوند؟
 
@@ -757,9 +755,7 @@ Umber Finch Check 会检查 Claude Desktop 的本地应用文件、保存记录�
 
 下方图示对应当前源代码：Python 是唯一的诊断引擎；Node.js、PHP 和 Rust 仅作为可选启动适配器；Glistening Summit 时间摘要与 Umber Finch 主判定分开显示。
 
-![Umber Finch Check 系统架构](docs/images/architecture.svg)
-
-![Umber Finch Check 扫描流程](docs/images/scan-workflow.svg)
+系统架构与扫描流程图见上方英文说明：[系统架构](docs/images/architecture.svg) · [扫描流程](docs/images/scan-workflow.svg)。
 
 ## 2. 结果说明
 

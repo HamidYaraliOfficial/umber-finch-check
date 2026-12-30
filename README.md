@@ -365,7 +365,7 @@ GitHub calculates the Languages panel automatically from tracked source files. T
 
 **ابزار تشخیصی آفلاین و فقط‌خواندنی برای جست‌وجوی ردپاهای محلی Umber Finch و Glistening Summit در Claude Desktop**
 
-[English](../README.md) · [فارسی](README.fa.md) · [简体中文](README.zh-CN.md)
+[English](#english) · [فارسی](#فارسی) · [简体中文](#简体中文)
 
 ![پیش‌نمایش داشبورد](docs/images/dashboard-preview.svg)
 
@@ -719,7 +719,7 @@ GitHub بخش Languages را به‌صورت خودکار و بر اساس فا�
 
 **用于检查 Claude Desktop 中 Umber Finch 与 Glistening Summit 本地痕迹的离线、只读诊断工具。**
 
-[English](../README.md) · [فارسی](README.fa.md) · [简体中文](README.zh-CN.md)
+[English](#english) · [فارسی](#فارسی) · [简体中文](#简体中文)
 
 ![仪表板预览](docs/images/dashboard-preview.svg)
 

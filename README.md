@@ -326,7 +326,7 @@ Licensed under the [Apache License 2.0](LICENSE).
 
 ## Releases, downloads and container package
 
-- **GitHub Releases:** [open the release page](https://github.com/HamidYaraliOfficial/umber-finch-check/releases). The release workflow builds a ZIP source bundle, a TAR.GZ source bundle and a SHA-256 checksum file. The first stable release is tagged v1.0.0.
+- **GitHub Releases:** [open the release page](https://github.com/HamidYaraliOfficial/umber-finch-check/releases). The release workflow builds a ZIP source bundle, a TAR.GZ source bundle and a SHA-256 checksum file. The first stable release is tagged v1.0.0 after the full cross-platform Tests workflow succeeds for the release-marked main commit.
 - **GitHub Packages:** [open the package list](https://github.com/users/HamidYaraliOfficial/packages?repo_name=umber-finch-check). The supported GitHub Packages format for this tool is an OCI/Docker image published to GitHub Container Registry (GHCR). GitHub Packages does not provide a PyPI-compatible Python registry.
 - **Container image:** ghcr.io/hamidyaraliofficial/umber-finch-check:main. The image is a convenience option for Linux/macOS users who can mount Claude Desktop data and log directories into a container. Native BAT/Shell launchers remain the recommended cross-platform path.
 

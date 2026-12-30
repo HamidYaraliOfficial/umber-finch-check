@@ -16,3 +16,4 @@
 - GHCR publication is now gated on successful CI and checks out the exact tested commit.
 - Release publication now waits for the full cross-platform Tests workflow to succeed.
 - GHCR publication starts only after the stable GitHub Release succeeds and uses that exact release commit.
+- Container examples now explicitly document which host files must be mounted for app.asar inspection.

@@ -5,18 +5,6 @@ on:
     workflows: ["Release"]
     types: [completed]
     branches: [main]
-  workflow_dispatch:
-    inputs:
-      image_tag:
-        description: "Additional image tag"
-        required: true
-        default: "manual"
-        type: string
-      make_latest:
-        description: "Also update the latest tag"
-        required: true
-        default: true
-        type: boolean
 
 permissions:
   contents: read
@@ -24,13 +12,13 @@ permissions:
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the exact tested commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Set up Python for package metadata
         uses: actions/setup-python@v5
@@ -64,10 +52,9 @@ jobs:
         with:
           images: ghcr.io/hamidyaraliofficial/umber-finch-check
           tags: |
-            type=raw,value=main,enable=${{ github.event_name == 'workflow_run' }}
-            type=raw,value=latest,enable=${{ github.event_name == 'workflow_run' || inputs.make_latest }}
-            type=raw,value=v${{ steps.version.outputs.version }},enable=${{ github.event_name == 'workflow_run' }}
-            type=raw,value=${{ inputs.image_tag }},enable=${{ github.event_name == 'workflow_dispatch' && inputs.image_tag != '' }}
+            type=raw,value=main
+            type=raw,value=latest
+            type=raw,value=v${{ steps.version.outputs.version }}
             type=sha,prefix=sha-
 
       - name: Build and publish multi-platform image

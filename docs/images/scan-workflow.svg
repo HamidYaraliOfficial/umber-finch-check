@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1050" viewBox="0 0 1600 1050" role="img" aria-labelledby="title desc">
+  <title id="title">Umber Finch Check scanning workflow</title>
+  <desc id="desc">Six stages: launch locally, discover paths, read evidence without modifying it, parse only selected information, classify evidence conservatively, and display a local result. Glistening Summit timestamps are reported separately.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071426"/><stop offset="1" stop-color="#0d2037"/></linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#123451"/><stop offset="1" stop-color="#0c2036"/></linearGradient>
+    <marker id="arr" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#59d7ee" stroke-width="2"/></marker>
+    <style>
+      .h{font:700 36px Arial,sans-serif;fill:#f1f8ff}.sub{font:400 18px Arial,sans-serif;fill:#a5c1d5}
+      .num{font:700 19px Arial,sans-serif;fill:#061a2b}.pt{font:700 20px Arial,sans-serif;fill:#eef8ff}
+      .tx{font:400 16px Arial,sans-serif;fill:#cbdce9}.sm{font:400 14px Arial,sans-serif;fill:#a1bbce}
+      .cyan{font:700 16px Arial,sans-serif;fill:#64dff1}.panel{fill:url(#card);stroke:#1c7194;stroke-width:2}
+      .arrow{stroke:#59d7ee;stroke-width:3;fill:none;marker-end:url(#arr)}
+      .good{fill:#0e3c3b;stroke:#45d5b6;stroke-width:1.5}.warn{fill:#49391b;stroke:#e6b958;stroke-width:1.5}.muted{fill:#16344d;stroke:#39799c;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect width="1600" height="1050" rx="24" fill="url(#bg)"/>
+  <text x="64" y="74" class="h">HOW THE SCAN WORKS</text>
+  <text x="66" y="110" class="sub">A local evidence workflow with conservative verdicts and a separate Glistening Summit summary</text>
+
+  <g>
+    <rect x="65" y="160" width="445" height="140" rx="18" class="panel"/>
+    <circle cx="105" cy="202" r="22" fill="#52d7e9"/><text x="99" y="209" class="num">1</text>
+    <text x="142" y="207" class="pt">Launch locally</text>
+    <text x="95" y="247" class="tx">CLI, native launcher or optional local dashboard.</text>
+    <text x="95" y="274" class="sm">Python runs the single diagnostic implementation.</text>
+
+    <rect x="578" y="160" width="445" height="140" rx="18" class="panel"/>
+    <circle cx="618" cy="202" r="22" fill="#52d7e9"/><text x="612" y="209" class="num">2</text>
+    <text x="655" y="207" class="pt">Discover platform paths</text>
+    <text x="608" y="247" class="tx">Windows • macOS • Linux application, data and log paths.</text>
+    <text x="608" y="274" class="sm">Optional explicit data/log/app paths are supported by the CLI.</text>
+
+    <rect x="1090" y="160" width="445" height="140" rx="18" class="panel"/>
+    <circle cx="1130" cy="202" r="22" fill="#52d7e9"/><text x="1124" y="209" class="num">3</text>
+    <text x="1167" y="207" class="pt">Read local evidence</text>
+    <text x="1120" y="247" class="tx">app.asar • JSON • fcache • plain/gzip logs</text>
+    <text x="1120" y="274" class="sm">Local Storage / LevelDB files for Summit keys.</text>
+    <path d="M510 230H568" class="arrow"/><path d="M1023 230H1080" class="arrow"/>
+  </g>
+
+  <path d="M1312 300V340H800V365" class="arrow"/>
+  <rect x="578" y="365" width="445" height="145" rx="18" class="panel"/>
+  <circle cx="618" cy="407" r="22" fill="#52d7e9"/><text x="612" y="414" class="num">4</text>
+  <text x="655" y="412" class="pt">Parse and minimise</text>
+  <text x="608" y="452" class="tx">Extract recognised markers, selected log lines and timestamps.</text>
+  <text x="608" y="480" class="sm">Avoid printing raw records or the Summit account identifier.</text>
+
+  <path d="M800 510V545" class="arrow"/>
+  <rect x="65" y="555" width="910" height="235" rx="20" class="panel"/>
+  <circle cx="105" cy="597" r="22" fill="#52d7e9"/><text x="99" y="604" class="num">5</text>
+  <text x="142" y="602" class="pt">Evaluate Umber Finch evidence (primary verdict)</text>
+  <rect x="95" y="630" width="400" height="58" rx="12" class="good"/>
+  <text x="115" y="654" class="cyan">IT STARTED</text><text x="115" y="676" class="sm">Request-stage evidence; execution is not proven.</text>
+  <rect x="525" y="630" width="420" height="58" rx="12" class="good"/>
+  <text x="545" y="654" class="cyan">IT WAS ACTIVATED</text><text x="545" y="676" class="sm">Activation evidence; final report is not proven.</text>
+  <rect x="95" y="705" width="400" height="58" rx="12" class="good"/>
+  <text x="115" y="729" class="cyan">IT RAN</text><text x="115" y="751" class="sm">Third record indicates a successful report request.</text>
+  <rect x="525" y="705" width="420" height="58" rx="12" class="muted"/>
+  <text x="545" y="729" class="cyan">NO TRACE FOUND / UNCLEAR</text><text x="545" y="751" class="sm">Missing traces are not proof that it never ran.</text>
+
+  <rect x="1015" y="555" width="520" height="235" rx="20" fill="#102e42" stroke="#b48b44" stroke-width="2"/>
+  <text x="1050" y="602" class="pt">Separate Glistening Summit summary</text>
+  <text x="1050" y="646" class="tx">Reads the latest recognised values of:</text>
+  <rect x="1050" y="666" width="190" height="42" rx="10" class="warn"/><text x="1070" y="693" class="cyan">.next</text>
+  <rect x="1270" y="666" width="190" height="42" rx="10" class="warn"/><text x="1290" y="693" class="cyan">.last</text>
+  <text x="1050" y="744" class="sm">Shows timestamps/status only; does not prove server acceptance.</text>
+
+  <path d="M800 790V825" class="arrow"/>
+  <rect x="65" y="838" width="1470" height="145" rx="20" class="panel"/>
+  <circle cx="105" cy="880" r="22" fill="#52d7e9"/><text x="99" y="887" class="num">6</text>
+  <text x="142" y="885" class="pt">Display the local report</text>
+  <text x="100" y="927" class="tx">CLI: standard output  •  Dashboard: 127.0.0.1:8765 (optional, local-only)</text>
+  <rect x="100" y="944" width="270" height="28" rx="14" class="good"/><text x="120" y="964" class="sm">Exit 0 • positive evidence</text>
+  <rect x="390" y="944" width="310" height="28" rx="14" class="muted"/><text x="410" y="964" class="sm">Exit 1 • no positive trace</text>
+  <rect x="720" y="944" width="310" height="28" rx="14" class="warn"/><text x="740" y="964" class="sm">Exit 2 • could not conclude</text>
+  <text x="1080" y="964" class="sm">No cloud upload • no login • read-only intent</text>
+</svg>

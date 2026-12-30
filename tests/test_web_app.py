@@ -3,6 +3,8 @@ import subprocess
 import sys
 import threading
 import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
 import urllib.error
 import urllib.request
 from unittest import mock
@@ -122,3 +124,18 @@ class LocalDashboardHTTPTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DocumentationDiagramTests(unittest.TestCase):
+    def test_architecture_and_workflow_diagrams_are_valid_svg(self):
+        repository_root = Path(__file__).resolve().parents[1]
+        svg_namespace = "{http://www.w3.org/2000/svg}"
+        for relative_path in (
+            "docs/images/architecture.svg",
+            "docs/images/scan-workflow.svg",
+        ):
+            with self.subTest(path=relative_path):
+                diagram = ET.parse(repository_root / relative_path).getroot()
+                self.assertEqual(diagram.tag, svg_namespace + "svg")
+                self.assertTrue(diagram.find(svg_namespace + "title").text)
+                self.assertTrue(diagram.find(svg_namespace + "desc").text)

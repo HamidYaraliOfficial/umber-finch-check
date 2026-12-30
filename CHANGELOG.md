@@ -14,3 +14,5 @@
 - Added automated XML/SVG validation for both architecture diagrams.
 - Stable Release workflow now runs scanner and dashboard regression tests before publishing.
 - GHCR publication is now gated on successful CI and checks out the exact tested commit.
+- Release publication now waits for the full cross-platform Tests workflow to succeed.
+- GHCR publication starts only after the stable GitHub Release succeeds and uses that exact release commit.

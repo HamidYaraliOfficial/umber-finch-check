@@ -38,7 +38,7 @@ The container contains only the scanner entry point and the original Python scan
 
 ### Publication
 
-The package workflow publishes only a release-marked commit after the **Tests** workflow completes successfully. It checks out that exact tested commit and derives the semantic image tag from the version in pyproject.toml. The workflow can additionally be started manually from [Actions → Publish GHCR Container Package](https://github.com/HamidYaraliOfficial/umber-finch-check/actions/workflows/publish-container.yml).
+The Release workflow starts only after the full **Tests** workflow succeeds on a release-marked commit. GHCR publication then starts only after the Release workflow succeeds, checks out that exact released commit and derives the image version from pyproject.toml. The package workflow can additionally be started manually from [Actions → Publish GHCR Container Package](https://github.com/HamidYaraliOfficial/umber-finch-check/actions/workflows/publish-container.yml) for a maintainer-controlled rebuild.
 
 The workflow uses the repository-scoped GITHUB_TOKEN with packages: write. No personal access token or repository secret is required for this workflow.
 

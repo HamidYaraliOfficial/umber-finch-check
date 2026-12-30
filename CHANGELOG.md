@@ -1,6 +1,6 @@
 # Changelog
 
-## Extended edition — 30 December 2026
+## v1.0.0 — First stable extended edition (30 December 2026)
 
 - Added a local browser dashboard with English, Persian and Simplified Chinese interface labels.
 - Added a loopback-only Python HTTP server with Host/Origin checks, a fixed scan endpoint, request-size limits, a process lock and a subprocess timeout.

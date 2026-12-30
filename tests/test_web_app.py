@@ -71,6 +71,16 @@ class LocalDashboardHTTPTests(unittest.TestCase):
             self.assertEqual(response.status, 200)
             self.assertIn(b"UMBER FINCH CHECK", response.read())
 
+    def test_external_assets_are_served_with_static_content_types(self):
+        for path, content_type, marker in (
+            ("/styles.css", "text/css", b".shell"),
+            ("/app.js", "text/javascript", b"setLanguage")
+        ):
+            with self.subTest(path=path):
+                with urllib.request.urlopen(self.base_url + path, timeout=3) as response:
+                    self.assertIn(content_type, response.headers.get("Content-Type", ""))
+                    self.assertIn(marker, response.read())
+
     def test_health_endpoint(self):
         with urllib.request.urlopen(self.base_url + "/api/health", timeout=3) as response:
             self.assertEqual(json.loads(response.read().decode("utf-8"))["ok"], True)

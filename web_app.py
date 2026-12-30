@@ -91,7 +91,7 @@ class LocalRequestHandler(BaseHTTPRequestHandler):
         self.send_header(
             "Content-Security-Policy",
             "default-src 'self'; connect-src 'self'; img-src 'self' data:; "
-            "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
+            "style-src 'self'; script-src 'self'; "
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
         )
         self.end_headers()
@@ -112,6 +112,19 @@ class LocalRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(500, {"ok": False, "error": "The dashboard file is unavailable."})
                 return
             self._send_bytes(200, body, "text/html; charset=utf-8")
+            return
+        static_files = {
+            "/styles.css": (ROOT / "web" / "styles.css", "text/css; charset=utf-8"),
+            "/app.js": (ROOT / "web" / "app.js", "text/javascript; charset=utf-8"),
+        }
+        if self.path in static_files:
+            static_path, content_type = static_files[self.path]
+            try:
+                body = static_path.read_bytes()
+            except OSError:
+                self._send_json(500, {"ok": False, "error": "A dashboard asset is unavailable."})
+                return
+            self._send_bytes(200, body, content_type)
             return
         if self.path == "/api/health":
             self._send_json(200, {"ok": True, "service": "umber-finch-local-dashboard"})

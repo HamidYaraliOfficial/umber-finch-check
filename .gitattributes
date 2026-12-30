@@ -7,3 +7,7 @@
 *.md text eol=lf
 *.svg text eol=lf
 *.bat text eol=crlf
+*.css text eol=lf
+*.js text eol=lf
+*.yml text eol=lf
+Dockerfile text eol=lf

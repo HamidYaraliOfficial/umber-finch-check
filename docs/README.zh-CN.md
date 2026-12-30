@@ -49,6 +49,12 @@ Umber Finch Check 会检查 Claude Desktop 的本地应用文件、保存记录�
 ## 4. 运行要求
 
 - Python **3.9 或更高版本**。
+- 也可以直接从 Git 仓库安装命令行工具：
+
+~~~bash
+python -m pip install git+https://github.com/HamidYaraliOfficial/umber-finch-check.git
+umber-finch-check --help
+~~~
 - 不需要第三方 Python 包；扫描器和仪表板只使用 Python 标准库。
 - 扫描时不要求 Claude Desktop 正在运行。
 - 正常检查不要求管理员或 Root 权限。

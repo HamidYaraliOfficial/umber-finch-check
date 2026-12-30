@@ -49,6 +49,12 @@ Umber Finch Check فایل‌های محلی برنامه Claude Desktop، رک�
 ## ۴. پیش‌نیازها
 
 - Python نسخه **3.9 یا بالاتر**.
+- نصب CLI از خود مخزن نیز امکان‌پذیر است:
+
+~~~bash
+python -m pip install git+https://github.com/HamidYaraliOfficial/umber-finch-check.git
+umber-finch-check --help
+~~~
 - هیچ کتابخانه شخص ثالث Python لازم نیست؛ اسکنر و داشبورد از کتابخانه استاندارد Python استفاده می‌کنند.
 - لازم نیست Claude Desktop هنگام اجرای اسکن باز باشد.
 - اجرای معمول ابزار به دسترسی Administrator یا Root نیاز ندارد.

@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag to create (for example v1.0.0)"
+        required: true
+        default: "v1.0.0"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build source archives and checksums
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || 'v1.0.0' }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          git archive --format=zip --prefix="umber-finch-check-${RELEASE_TAG}/" HEAD \
+            -o "dist/umber-finch-check-${RELEASE_TAG}.zip"
+          git archive --format=tar --prefix="umber-finch-check-${RELEASE_TAG}/" HEAD \
+            | gzip -n > "dist/umber-finch-check-${RELEASE_TAG}.tar.gz"
+          cd dist
+          sha256sum "umber-finch-check-${RELEASE_TAG}.zip" \
+            "umber-finch-check-${RELEASE_TAG}.tar.gz" > SHA256SUMS.txt
+
+      - name: Create GitHub Release and upload assets
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || 'v1.0.0' }}
+          target_commitish: ${{ github.sha }}
+          name: Umber Finch Check ${{ github.event_name == 'workflow_dispatch' && inputs.tag_name || 'v1.0.0' }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          make_latest: true
+          fail_on_unmatched_files: true
+          body: |
+            ## Umber Finch Check
+
+            First stable extended release by Hamid Yarali.
+
+            Includes the read-only Python scanner, the local multilingual dashboard,
+            Windows/Linux/macOS launchers, optional Node.js/PHP/Rust adapters,
+            security documentation and automated tests.
+
+            The source archives include SHA-256 checksums in SHA256SUMS.txt.
+
+            This is an independent community project and is not affiliated with Anthropic.
+          files: |
+            dist/umber-finch-check-*.zip
+            dist/umber-finch-check-*.tar.gz
+            dist/SHA256SUMS.txt

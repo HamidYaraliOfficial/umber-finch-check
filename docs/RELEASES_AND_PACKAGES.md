@@ -38,7 +38,7 @@ The container contains only the scanner entry point and the original Python scan
 
 ### Publication
 
-The package workflow publishes an image automatically on pushes to main and on semantic version tags such as v1.0.0. It can also be started manually from [Actions → Publish GHCR Container Package](https://github.com/HamidYaraliOfficial/umber-finch-check/actions/workflows/publish-container.yml).
+The package workflow publishes the exact commit tested by the **Tests** workflow, and only after that workflow succeeds. A release-marked commit also receives a semantic image tag derived from the version in pyproject.toml. The workflow can additionally be started manually from [Actions → Publish GHCR Container Package](https://github.com/HamidYaraliOfficial/umber-finch-check/actions/workflows/publish-container.yml).
 
 The workflow uses the repository-scoped GITHUB_TOKEN with packages: write. No personal access token or repository secret is required for this workflow.
 

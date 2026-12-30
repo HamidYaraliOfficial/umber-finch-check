@@ -8,14 +8,14 @@ The Release workflow creates downloadable source archives and a SHA-256 checksum
 
 ### First stable release
 
-The first stable publication is triggered by the release-marked main commit. The workflow:
+The first stable publication is created only after the full cross-platform Tests workflow succeeds for a release-marked commit on main. The Release workflow then:
 
 1. checks out the exact commit that triggered it;
 2. creates ZIP and TAR.GZ archives with a versioned top-level directory;
 3. calculates SHA-256 checksums for both archives;
 4. creates or updates the GitHub Release and uploads the three assets.
 
-The workflow is not manually dispatchable: a stable release is created only after the full **Tests** workflow completes successfully for a release-marked commit on main. The release tag is read from the project version in pyproject.toml.
+To prepare a release, update the version in pyproject.toml and include [release] in the final main commit message. That push starts the complete Tests matrix. Only a successful Tests run on that exact commit triggers Release; the tag is read from the version in pyproject.toml. The Release workflow is intentionally not manually dispatchable, so its normal path cannot bypass the full CI matrix.
 
 The workflow requires contents: write so GITHUB_TOKEN can create the release and tag.
 

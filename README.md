@@ -356,6 +356,8 @@ docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-
   --data-dir /scan/data --log-dir /scan/logs
 ~~~
 
+The container examples inspect only the profile data and log directories that are mounted. The host-installed `app.asar` is not visible inside the container unless you mount it separately and pass `--app /scan/app.asar`; the native launchers perform normal host-path discovery.
+
 The container cannot inspect the Windows package registry or Windows Store installation metadata. On Windows, use run_windows.bat or run_web_windows.bat. A first GHCR publication is private by default; the package owner must change its visibility to Public in Package settings before anonymous pulls are available. See [Release and package publishing](docs/RELEASES_AND_PACKAGES.md).
 
 ## Contributors, authorship and language statistics
@@ -716,6 +718,8 @@ docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-
   --data-dir /scan/data --log-dir /scan/logs
 ~~~
 
+این نمونه‌های کانتینر فقط پوشه‌های داده و گزارش‌هایی را بررسی می‌کنند که Mount شده‌اند. فایل `app.asar` سیستم میزبان داخل کانتینر قابل مشاهده نیست، مگر آنکه جداگانه با دسترسی فقط‌خواندنی Mount شود و آرگومان `--app /scan/app.asar` به اسکنر داده شود؛ راه‌اندازهای بومی مسیرهای میزبان را عادی کشف می‌کنند.
+
 کانتینر امکان خواندن Registry ویندوز یا اطلاعات نصب Microsoft Store را ندارد؛ در Windows از run_windows.bat یا run_web_windows.bat استفاده کنید. بسته تازه‌منتشرشده GHCR به‌صورت پیش‌فرض Private است. برای Pull عمومی باید مالک بسته در بخش Package settings سطح دسترسی را به Public تغییر دهد. راهنمای کامل در [راهنمای انتشار Release و Package](docs/RELEASES_AND_PACKAGES.md) آمده است.
 
 ## مشارکت‌کنندگان، نویسندگان و زبان‌های برنامه‌نویسی
@@ -1075,6 +1079,8 @@ docker run --rm --network none --read-only --cap-drop=ALL --security-opt=no-new-
   ghcr.io/hamidyaraliofficial/umber-finch-check:main \
   --data-dir /scan/data --log-dir /scan/logs
 ~~~
+
+这些容器示例只检查已挂载的配置数据与日志目录。容器默认无法看到宿主机安装目录中的 `app.asar`；如需检查该文件，必须单独以只读方式挂载，并传入 `--app /scan/app.asar`。原生启动脚本则会在宿主机上正常发现应用路径。
 
 容器无法读取 Windows 包注册表或 Microsoft Store 安装元数据。在 Windows 上请使用 run_windows.bat 或 run_web_windows.bat。新发布的 GHCR 软件包默认是 Private；如需匿名公共拉取，软件包所有者必须在 Package settings 中将可见性改为 Public。详见[Release 与 Package 发布指南](docs/RELEASES_AND_PACKAGES.md)。
 

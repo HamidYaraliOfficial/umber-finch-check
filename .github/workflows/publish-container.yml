@@ -2,7 +2,7 @@ name: Publish GHCR Container Package
 
 on:
   workflow_run:
-    workflows: ["Tests"]
+    workflows: ["Release"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   publish:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && contains(github.event.workflow_run.head_commit.message, '[release]'))
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out the exact tested commit
@@ -66,7 +66,7 @@ jobs:
           tags: |
             type=raw,value=main,enable=${{ github.event_name == 'workflow_run' }}
             type=raw,value=latest,enable=${{ github.event_name == 'workflow_run' || inputs.make_latest }}
-            type=raw,value=v${{ steps.version.outputs.version }},enable=${{ github.event_name == 'workflow_run' && contains(github.event.workflow_run.head_commit.message, '[release]') }}
+            type=raw,value=v${{ steps.version.outputs.version }},enable=${{ github.event_name == 'workflow_run' }}
             type=raw,value=${{ inputs.image_tag }},enable=${{ github.event_name == 'workflow_dispatch' && inputs.image_tag != '' }}
             type=sha,prefix=sha-
 

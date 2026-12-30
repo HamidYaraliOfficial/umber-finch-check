@@ -1,0 +1,10 @@
+[package]
+name = "umber-finch-check-launcher"
+version = "1.0.0"
+edition = "2021"
+description = "Optional Rust launcher for the Python Umber Finch diagnostic scanner"
+license = "Apache-2.0"
+
+[[bin]]
+name = "umber-finch-check"
+path = "src/main.rs"

@@ -1,158 +1,296 @@
-# umber-finch-check
+# Umber Finch Check
 
-Did Claude Desktop's hidden device check run on your computer?
+**An offline, read-only diagnostic for local Umber Finch and Glistening Summit traces in Claude Desktop.**
 
-*Made by [Rokas](https://rokas.dev), who is also making [Nopular](https://nopular.com), a free daily game launching on 10 January.*
+[English](README.md) · [فارسی](docs/README.fa.md) · [简体中文](docs/README.zh-CN.md)
 
-In December 2026, [LiteLoaderCC](https://github.com/LiteLoaderCC/claude-risk-control-report) found an encrypted module called Umber Finch inside Claude Desktop. Anthropic's servers could unlock it after you signed in, and it could then collect details about your computer. An Anthropic engineer [said](https://x.com/addyosmani/status/2137276318526148657) it was a test on some accounts to catch account farms and resellers, that it didn't read chats, and that it has been turned off. Version 20.3155.2 removed it.
+![Dashboard preview](docs/images/dashboard-preview.svg)
 
-This script reads the records Claude Desktop saved on your computer and searches its logs for the line written when the module starts. It then tells you how far the check got: no trace, started, activated, or report accepted by the server. It also lists which affected versions appear in your logs, and when.
+> **Extended edition created and maintained by Hamid Yarali.** This edition adds the local dashboard, multilingual documentation, cross-platform launchers, security notes and automated tests. It preserves attribution to the original diagnostic work and the researchers listed in [Credits and provenance](docs/SOURCES.md).
 
-## Usage
+[![Tests](https://github.com/HamidYaraliOfficial/umber-finch-check/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/HamidYaraliOfficial/umber-finch-check/actions/workflows/tests.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB.svg)](https://www.python.org/)
 
-Download `umber_finch_check.py`, read it, then run it with Python 3.9 or newer:
+---
 
-```
-python3 umber_finch_check.py
-```
+## 1. What this project does
 
-The script only reads files and doesn't use the network.
+Umber Finch Check examines **local Claude Desktop application files, saved records, logs and local-storage traces** for evidence associated with two reported device-check mechanisms:
 
-## Affected versions
+- **Umber Finch** — the primary diagnostic. It looks for three local JSON records, the module-start log line, version references in application logs, and the cached value of a remote feature switch.
+- **Glistening Summit** — a separate indicator associated with Claude's web code. It reads two keys from the Local Storage/leveldb directory and displays their timestamps separately. This result never changes the Umber Finch verdict.
 
-The module shipped between 15 and 28 December 2026, in four series: 19.28495.x, 19.39161.0 to 19.39161.7, 19.56994.x, and 20.3155.0 and 20.3155.1. It was removed in 19.39161.8 and 20.3155.2. 20.5529.0 for Windows is also reported to contain it ([#7](https://github.com/LayoutXML/Umber-Finch-check/issues/7)), so a higher number doesn't always mean it's gone. Having one of these versions doesn't mean the check ran.
+The program is intended to help a device owner understand what the evidence on that computer supports. It does **not** determine the contents of any report, prove that a report contained particular data, or establish that a missing trace means the check never ran.
 
-Sources: [SteamDB](https://steamdb.com/en/ai/claude-desktop-umber-finch-device-check) and [ZeroTB](https://www.zerotb.ai/blogs/claude-desktop-umber-finch-device-check-soc-2/) looked inside the installers for each series, [XenoSpectrum](https://xenospectrum.com/en/claude-desktop-device-check-test/) and [AI Game Dev](https://ai-game.dev/blog/claude-desktop-device-fingerprinting-game-developers) traced the first version, and [LiteLoaderCC](https://github.com/LiteLoaderCC/claude-risk-control-report) confirmed the removal in 20.3155.2.
+### What the result means
 
-This only applies to the Claude Desktop app. If you only use Claude Code in a terminal, which keeps its files in `~/.claude`, there's nothing for this script to check.
-
-## What it looks for
-
-The app keeps small records in its data folder and writes a log line when it starts the module. The data folder is:
-
-- **macOS:** `~/Library/Application Support/Claude`
-- **Windows:** `%LOCALAPPDATA%\Claude-Data` or `%APPDATA%\Claude`, depending on the version. The script also checks the copies Store installs can keep under `%LOCALAPPDATA%\Packages`, the `from-old-data-folder` where Claude can put an older profile's files when it moves, and the same places for Claude Nest builds
-- **Linux:** `~/.config/Claude`
-
-| Trace | When it's written | Result |
+| Result | Evidence | Interpretation |
 |---|---|---|
-| `umber-finch.json` | Just before the first request to the server, if the check is switched on for your account | Started |
-| `[umber-finch] worker forked` in the logs | When the module starts, which needs a key from the server | Activated |
-| `umber-finch-2.json` | At the Apple attestation step, after the server has sent the key (macOS) | Activated |
-| `umber-finch-3.json` | After the server accepts a report | Ran |
+| **IT STARTED** | umber-finch.json or a matching start/request log line | The app reached the step that asked the service for permission. This alone does not mean the module executed. |
+| **IT WAS ACTIVATED** | umber-finch-2.json or [umber-finch] worker forked | Evidence indicates the module was unlocked/activated. It does not by itself prove a report was accepted. |
+| **IT RAN** | umber-finch-3.json | The local record indicates that the final report request succeeded. |
+| **NO TRACE FOUND** | No positive local indicators | The available files contain no matching trace. Log rotation, deleted files, incomplete folders or platform differences can hide evidence. |
+| **UNCLEAR / COULD NOT CHECK** | An unreadable record, inaccessible directory or missing data | There is not enough reliable local evidence for a conclusion. |
 
-These come from the JavaScript in the macOS builds of the six versions [listed below](#how-this-was-verified). The only code that starts the module is behind the check for the server's key. The third record is only saved once the final request succeeds.
+A zero exit code means that a positive trace was found; exit code 1 means no trace was found; exit code 2 means the inspection was inconclusive. An exit code is not a severity score.
 
-The script also shows the last saved value of the remote switch (`4002574122`), which the app keeps in a file called `fcache`. This is only for information and doesn't affect the result, because Claude overwrites the file and it only shows the most recent value. The script finds out whether the switch was on for you in the past by checking `umber-finch.json`, which the app only writes when the switch is on for your account.
+## 2. Authentication analysis: there is no authentication subsystem
 
-## Results
+This repository is a **local diagnostic utility**, not a client/server account product. In the current codebase there is no application login flow, no user database, no password verification, no OAuth/OIDC integration, no API-key exchange, no access-token issuance, no refresh-token endpoint, and no bearer-token validation.
 
-"Started" on its own doesn't mean the check ran. Anthropic [says](https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude) the app created a file when it asked the server for permission, before collecting anything, and that the check didn't run on Team or Enterprise plans. A Team user has reported this result ([#12](https://github.com/LayoutXML/Umber-Finch-check/issues/12)).
+That distinction matters because a few local values can look like authentication material when viewed without context:
 
-Finding nothing isn't proof that nothing happened. Logs get rotated and records can be deleted. The server also doesn't always ask for the values stored in the second and third records, so a missing file doesn't rule out a report.
+- **fcache / feature switch 4002574122:** this stores the most recently cached value of a Claude feature switch. It is application configuration state, **not an access token**.
+- **cai_glistening_summit.next and .last:** these LevelDB entries can include an account identifier in their value. The scanner extracts and prints recognized timestamps, not the account identifier.
+- **Umber Finch JSON records:** these may contain internal values or identifiers. The scanner removes the __internal__ field and reports selected status/time information rather than dumping record contents.
 
-The app logs the same "worker forked" line for its other helpers. If your logs cover an affected version and show other helpers starting in that period, but not this one, it probably didn't run then. The script tells you whether your logs are good enough to say that.
+The local dashboard intentionally has no login page. It binds to 127.0.0.1, accepts only loopback Host and same-origin local requests, and exposes one fixed scan action. This is **local-request restriction, not user authentication**: it does not identify a Windows/macOS/Linux account and it is not intended to protect a machine from a malicious process already running as the same user.
 
-## Glistening Summit
+The scanner performs no outbound HTTP request and does not send local files to Anthropic, GitHub, Hamid Yarali, or any other service. See [Authentication and request-flow analysis](docs/AUTHENTICATION.md) and [Security notes](docs/SECURITY.md).
 
-The script also looks for traces of Glistening Summit, a separate check in Claude's web code that LiteLoaderCC [describes as anti-fraud](https://github.com/LiteLoaderCC/claude-risk-control-report) ([#13](https://github.com/LayoutXML/Umber-Finch-check/issues/13)). This is shown on its own and never changes the Umber Finch result.
+## 3. Run the command-line scanner
 
-It saves two values in Claude Desktop's local storage, in `Local Storage/leveldb` inside the data folder:
+### Requirements
 
-| Value | When it's written | What the script says |
+- Python **3.9 or newer**.
+- No third-party Python packages. The scanner and dashboard use the Python standard library.
+- Claude Desktop is not required to be running while the scan is performed.
+
+### Windows
+
+Double-click run_windows.bat, or open Command Prompt in the repository directory:
+
+~~~bat
+run_windows.bat
+~~~
+
+Direct invocation is also supported:
+
+~~~bat
+py -3 umber_finch_check.py
+~~~
+
+### Linux
+
+~~~bash
+chmod +x run_unix.sh
+./run_unix.sh
+~~~
+
+Or run python3 umber_finch_check.py directly.
+
+### macOS
+
+The same Unix launcher works on macOS:
+
+~~~bash
+chmod +x run_unix.sh
+./run_unix.sh
+~~~
+
+You can also double-click run_macos.command on macOS. The scanner checks the standard Claude Desktop locations known to this implementation; it does not inspect Claude Code's ~/.claude directory.
+
+### Optional custom paths
+
+The existing scanner accepts repeated path arguments, which are useful for a non-standard installation or a test profile:
+
+~~~bash
+python3 umber_finch_check.py --data-dir "/path/to/Claude" --log-dir "/path/to/Claude/logs"
+python3 umber_finch_check.py --app "/path/to/app.asar"
+~~~
+
+These are local filesystem paths. They are never uploaded.
+
+## 4. Launch the graphical interface
+
+The local web interface gives the same scanner a visual front end. It supports English, Persian and Simplified Chinese, and adapts to narrow screens.
+
+**Windows:**
+
+~~~bat
+run_web_windows.bat
+~~~
+
+**Linux and macOS:**
+
+~~~bash
+chmod +x run_web.sh
+./run_web.sh
+~~~
+
+On macOS, you can also double-click run_macos_web.command. The launcher opens the browser at:
+
+~~~text
+http://127.0.0.1:8765/
+~~~
+
+To start without opening a browser automatically:
+
+~~~bash
+python3 web_app.py --no-browser
+~~~
+
+To use another local port:
+
+~~~bash
+python3 web_app.py --port 8787
+~~~
+
+The service deliberately refuses non-loopback bind addresses. Do not reverse-proxy it, expose it through a public tunnel, or change the bind address to 0.0.0.0.
+
+### Dashboard preview
+
+![Umber Finch Check local dashboard preview](docs/images/dashboard-preview.svg)
+
+The image is a **design preview**, not a scan result from a real device. The dashboard renders the actual command-line report after the user presses **Run scan**.
+
+## 5. What the scanner inspects
+
+The scanner derives standard paths from the current operating system and checks only local data:
+
+| Platform | Main data location | Main log location |
 |---|---|---|
-| `cai_glistening_summit.next` | Just before it first contacts the server, then again when it finishes, with or without a report | Started |
-| `cai_glistening_summit.last` | Just before a report is sent, but only after a single sign-on login | Prepared a report |
+| macOS | ~/Library/Application Support/Claude | ~/Library/Logs/Claude |
+| Windows | LOCALAPPDATA, APPDATA, Store package profiles and moved-profile locations | Matching Claude profile logs directories |
+| Linux | XDG_CONFIG_HOME/Claude, or ~/.config/Claude | logs directory under the data folder |
 
-Neither value shows whether the server accepted a report, and finding nothing doesn't prove it never ran. The values can contain your account ID, so the script only prints the times.
+On Windows, the implementation also reads the current user's package registry entries to discover Microsoft Store install paths. It does not change registry values. Access to protected WindowsApps files may still be restricted by Windows.
 
-Where this comes from:
+### Primary Umber Finch artefacts
 
-- **The app's code:** I downloaded Claude Desktop 20.3155.2 from Anthropic and used Claude to read the web code in `ion-dist.asar`. The component is called `SendBrowserReport`, and the same file has the code that saves both values.
-- **My own Mac:** the script found `cai_glistening_summit.next` there, so the check did start. I can't tell whether anything was sent.
-- **[LiteLoaderCC's report](https://github.com/LiteLoaderCC/claude-risk-control-report):** it also describes this component, and found that it's gone from the newer versions they checked, such as 20.10192.1.
+| Artefact | Meaning used by the scanner |
+|---|---|
+| umber-finch.json | Written before the first request to the service when the account-level check is enabled; interpreted as STARTED. |
+| [umber-finch] worker forked | A log message associated with starting the module; interpreted as activation evidence. |
+| umber-finch-2.json | A later local attestation-stage record; interpreted as activation evidence. |
+| umber-finch-3.json | A record saved after the final request succeeds; interpreted as IT RAN. |
+| fcache | The latest locally saved state of feature switch 4002574122; informational only and not a historical record of every switch change. |
 
-The check is switched off in the copy I read. Claude also loads newer code from its website, which is probably what ran on my Mac. I haven't seen that code, so it may work differently. The script doesn't check claude.ai in your browser.
+The scanner also searches rotated and gzip-compressed logs for known version strings, update-only entries, the Umber Finch log marker, and other helper-start lines. Other helpers matter because their presence can indicate that logging was active during a period when no Umber Finch start line appears.
 
-The script doesn't look for Sift, a third-party anti-fraud script that LiteLoaderCC found running at most launches. Nearly everyone would get a "yes", and its cookie only shows that the script loaded.
+### Glistening Summit artefacts
 
-## How this was verified
+The program reads the newest values of cai_glistening_summit.next and cai_glistening_summit.last from Claude Desktop's local LevelDB storage:
 
-I downloaded the six main affected macOS versions and used Claude to read the code in `app.asar`, without running the apps.
+- **.next** is used as evidence that the separate check started or scheduled another run.
+- **.last** is used as evidence that a report was prepared after a single sign-on login.
 
-| Version | Source | SHA-256 |
+Neither key proves that a server accepted a report. The output intentionally omits the account identifier that may be present in a value.
+
+## 6. Affected-version references and limits
+
+The version families listed in the original research notes are:
+
+- 19.28495.x
+- 19.39161.0 through 19.39161.7
+- 19.56994.x
+- 20.3155.0 and 20.3155.1
+- 20.5529.0 has also been reported by a repository issue as affected.
+
+The original README states that the module was removed in 19.39161.8 and 20.3155.2; it also warns that version ordering alone is not proof of removal because 20.5529.0 was separately reported. Treat this list as a research-derived lookup, not a vendor guarantee. A version match means only that a version string appeared in local logs; it does not prove that the module ran.
+
+Important limitations:
+
+1. The scanner cannot recover deleted files, rotated-away logs, or historical feature-switch values that Claude overwrote.
+2. Missing records do not prove that no report was sent.
+3. The detailed trace semantics were primarily reverse-engineered from selected macOS builds. Other-platform output should be interpreted with the platform caveat shown by the program.
+4. It does not inspect the contents of a report or reconstruct data sent to a service.
+5. It does not scan Claude Code terminal state in ~/.claude, the claude.ai website in a browser profile, or unrelated anti-fraud scripts such as Sift.
+6. It is not affiliated with Anthropic and should not be treated as an official vendor diagnostic.
+
+## 7. Project architecture
+
+~~~mermaid
+flowchart TD
+    A[User starts CLI or local dashboard] --> B[Platform path discovery]
+    B --> C[Read local app archive and records]
+    C --> D[Inspect logs and version traces]
+    D --> E[Inspect Glistening Summit LevelDB keys]
+    E --> F[Evidence-based verdict]
+    F --> G[CLI report or local browser UI]
+~~~
+
+The dashboard uses this request flow:
+
+~~~text
+Browser
+  | GET / and POST /api/scan
+  v
+web_app.py on 127.0.0.1
+  | validate loopback Host / Origin
+  | accept an empty JSON object only
+  | launch a fixed Python command, shell=False
+  v
+umber_finch_check.py
+  | read local Claude Desktop paths
+  v
+JSON response -> dashboard displays output as text
+~~~
+
+The server does not accept a path, shell command, arbitrary executable, token, or credentials from the browser.
+
+## 8. Multi-language launchers
+
+Python is the **single source of truth** for forensic parsing and verdict logic. Optional launchers are available for other runtimes:
+
+| Launcher | Purpose | Requirements |
 |---|---|---|
-| 20.3155.1 | [Anthropic](https://downloads.claude.ai/releases/darwin/universal/20.3155.1/Claude-36341367c8cb1f07dc05a61b28902830e86018f4.zip) | `0b9b6cd05c500d56c5bb2ac48a2fdbd3e13206d7e8577eb3d49cef2da717bea4` |
-| 19.56994.1 | [GitHub mirror](https://github.com/aikeyword/claude-desktop-here/releases/tag/claude-desktop-v19.56994.1) | `078c6bf89f18f7174b26f31be14d6e5671c6d6ffc8ff56f40f096a74af9126d2` |
-| 19.39161.7 | [Anthropic](https://downloads.claude.ai/releases/darwin/universal/19.39161.7/Claude-8886f361d995f1da5d3c7526d77094a0002371a4.dmg) | `02f2ab921bc767814b2783ba1282dc71460aeef02cc5bb8e1c53cb75e3c9fe72` |
-| 19.39161.4 | [GitHub mirror](https://github.com/aikeyword/claude-desktop-here/releases/tag/claude-desktop-v19.39161.4) | `8cc99938dbd1f247a3be4ba34b5f264b33d8656a12e4126a0ecfbd7fb454dee2` |
-| 19.39161.1 | [GitHub mirror](https://github.com/aikeyword/claude-desktop-here/releases/tag/claude-desktop-v19.39161.1) | `28ee00ba2a242701284fff21d22f100a1d3f464a3398310d058bd3ba7d784507` |
-| 19.28495.1 | [GitHub mirror](https://github.com/aikeyword/claude-desktop-here/releases/tag/claude-desktop-v19.28495.1) | `6239450fffb2a35dbaf8fb0980939da09f403fdaf211896263d9da17af4e0721` |
+| launchers/node/umber-finch-check.mjs | Starts the Python scanner and forwards arguments and exit status | Node.js 18+ and Python 3.9+ |
+| launchers/php/umber_finch_check.php | Starts the Python scanner using PHP proc_open() with an argument array | PHP 8+ and Python 3.9+ |
+| launchers/rust/ | Small Rust executable that invokes Python without a shell | Rust toolchain and Python 3.9+ |
 
-[Uptodown](https://claude.en.uptodown.com/mac/versions) lists the same hashes for 20.3155.1 and 19.39161.4.
+These are **launchers, not separate scanner implementations**. They do not reimplement LevelDB, gzip, record parsing or verdict rules in three languages. This avoids inconsistent results and duplicated security-sensitive parsing code.
 
-In all six versions, the code shows:
+Examples:
 
-- the names of the three records, where they're saved, and when each one is written
-- that only one place starts the module, and it stops early if the server hasn't sent a key
-- that starting the module logs `[umber-finch] worker forked`, using the same code that logs the app's other helpers
-- that `umber-finch-3.json` is only saved after the final request succeeds
-- that the remote switch is saved in `fcache`, and which value the app reads to decide if it's on
+~~~bash
+node launchers/node/umber-finch-check.mjs
+php launchers/php/umber_finch_check.php
+~~~
 
-On my Mac, the logs did show other helpers starting while I had an affected version, so that kind of line does get logged in practice.
+Build and run the Rust launcher from its directory:
 
-## Limitations
+~~~bash
+cd launchers/rust
+cargo run --release
+~~~
 
-- It found no trace on my Mac. People have reported that it found the check ran on their computers, including on macOS ([#2](https://github.com/LayoutXML/Umber-Finch-check/issues/2)) and Windows ([#1](https://github.com/LayoutXML/Umber-Finch-check/issues/1#issuecomment-8182423050)). In both of those, the file and log times match what the code does. I can't verify these reports independently.
-- I didn't run the old app or watch it create these records. What they mean comes from reading the code.
-- I've only run it on a Mac. Other people have run it on Windows and Linux ([#5](https://github.com/LayoutXML/Umber-Finch-check/issues/5)). I haven't read the code of an affected Windows or Linux build.
-- I haven't read the code of minor builds such as 19.28495.0, 19.39161.0 or 20.3155.0.
-- It can't tell you what was in a report.
+## 9. Tests and continuous integration
 
-If it finds something on your computer, please open an issue with the output. Remove your username from the paths first, and **don't post the record files or the `Local Storage` folder**, because they can contain keys and your account ID.
+Run all tests:
 
-## Tests
+~~~bash
+python -m unittest discover -s tests -v
+python -m unittest -v test_umber_finch_check
+~~~
 
-```
-python3 -m unittest
-```
+The first command runs the dashboard security tests. The second runs the existing scanner regression suite. The GitHub Actions workflow runs Python 3.9–3.13 across Ubuntu, macOS and Windows.
 
-Run this from the project folder. On Windows, use `py` instead of `python3`. The tests use made-up files, and you don't need them to use the script.
+The tests use temporary directories and synthetic records. Do not substitute personal Claude data into test fixtures.
 
-## Credits
+## 10. Privacy and responsible issue reports
 
-This script builds on other people's research:
+The program can display local paths and limited log excerpts. Before sharing output publicly:
 
-- **[LiteLoaderCC](https://github.com/LiteLoaderCC/claude-risk-control-report)** and **[WildVariable](https://x.com/WildVariable01)** found the check, decrypted the module and made it public. Their [detailed report](https://github.com/LiteLoaderCC/LiteloaderCC/blob/main/docs/device-check-umber-finch-conclusions.md) also describes some of the local records and the remote switch.
-- **[B1anYu](https://github.com/B1anYu/claude-telemetry-audit)** audited the app's telemetry and described all three local records.
-- **[Kingy AI](https://kingy.ai/blog/claude-desktop-umber-finch-mac/)** matched the module on a Mac to the Windows one, and looked for signs that it had run there.
-- **[Sulat](https://news.sulat.com/2026/12/28/claude-desktop-device-check/)** traced the module back to a Linux release from 15 December.
+- Remove your operating-system username and any private directory names.
+- Never attach umber-finch*.json, fcache, the Local Storage directory, a raw LevelDB file, or an entire Claude profile.
+- Do not share browser cookies, session files, authentication headers, API keys or access tokens.
+- Share only the minimum redacted text needed to reproduce a bug.
 
-Thanks also to the people who helped test and improve the script:
+For more detail, read [Security notes](docs/SECURITY.md) and [Authentication and request flow](docs/AUTHENTICATION.md).
 
-- [MatthewPDingle](https://github.com/MatthewPDingle) and [DeltaCorvi](https://github.com/DeltaCorvi) tested it on Windows and helped fix it there.
-- [h4nkyn](https://github.com/h4nkyn) found Windows data folders the script was missing, and added them.
-- [ghulqdev](https://github.com/ghulqdev) found two problems with how versions were read from Windows logs.
-- [KingNeville](https://github.com/KingNeville) reported another affected version.
-- [ablears](https://github.com/ablears), [shshshEBAS](https://github.com/shshshEBAS), [simonf00](https://github.com/simonf00), [Gunnar2019](https://github.com/Gunnar2019), [johnnyfivepi](https://github.com/johnnyfivepi), [jimmykl](https://github.com/jimmykl), [romanboy](https://github.com/romanboy), [copperlynx](https://github.com/copperlynx), [NPap0](https://github.com/NPap0) and everyone else who shared their results in the [issues](https://github.com/LayoutXML/Umber-Finch-check/issues?q=is%3Aissue).
+## 11. Research sources and credits
 
-If I've missed someone, please open an issue.
+The original research trail includes [LiteLoaderCC's report](https://github.com/LiteLoaderCC/claude-risk-control-report), [B1anYu's telemetry audit](https://github.com/B1anYu/claude-telemetry-audit), [SteamDB's installer notes](https://steamdb.com/en/ai/claude-desktop-umber-finch-device-check), [ZeroTB's analysis](https://www.zerotb.ai/blogs/claude-desktop-umber-finch-device-check-soc-2/), [XenoSpectrum](https://xenospectrum.com/en/claude-desktop-device-check-test/), [AI Game Dev](https://ai-game.dev/blog/claude-desktop-device-fingerprinting-game-developers), [Kingy AI](https://kingy.ai/blog/claude-desktop-umber-finch-mac/), and [Sulat's Linux investigation](https://news.sulat.com/2026/12/28/claude-desktop-device-check/). See [SOURCES.md](docs/SOURCES.md) for the recorded build hashes and attribution.
 
-## News coverage
+Anthropic's explanation and removal notice is available in its [support article](https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude). The upstream project also credited community members who tested Windows/Linux paths and fixed version parsing. Those contributions remain acknowledged in the research notes.
 
-- [BleepingComputer](https://www.bleepingcomputer.com/news/security/anthropic-removes-claude-app-system-scanner-after-backlash/): Anthropic removes Claude app system scanner after privacy backlash
-- [Tom's Hardware](https://www.tomshardware.com/tech-industry/artificial-intelligence/anthropic-disables-hidden-claude-desktop-device-inspection-test-following-spyware-accusations-umber-finch-component-could-tally-keypresses-check-open-ports-and-scan-hardware-to-detect-misuse): Anthropic disables hidden Claude Desktop device-inspection test
-- [The Next Web](https://thenextweb.com/news/claude-desktop-hidden-device-check-umber-finch-anthropic): Anthropic removes a hidden Claude check that scanned some computers
-- [Decrypt](https://decrypt.co/385700/claude-desktop-spyware-keystrokes-scan-pc-anthropic): Users find 'spyware' in Claude Desktop. Anthropic calls it a test
-- [XDA](https://www.xda-developers.com/people-are-accusing-claude-of-spying-on-their-computers-as-anthropic-removes-test-code-to-catch-resellers/): People are accusing Claude of spying on their computers
-- [Hacker News discussion](https://news.ycombinator.com/item?id=51080837)
+## 12. Author, affiliation and license
 
-This project isn't affiliated with Anthropic.
+**Extended edition author and maintainer:** Hamid Yarali  
+GitHub: [@HamidYaraliOfficial](https://github.com/HamidYaraliOfficial)
 
-## Also by me: Nopular
+The original diagnostic implementation and initial write-up were credited to Rokas in the source README. The extended edition retains that attribution and the broader research credits. It is an independent community utility and is **not affiliated with Anthropic**.
 
-<a href="https://nopular.com"><img src="nopular-banner.png" alt="Nopular: a daily game of outthinking the crowd. Launching Sunday 10 January. Get early access." width="100%"></a>
-
-Everyone gets the same daily question. Give a popular answer and you're out, so you dodge the obvious one. So does everyone else.
-
-It's free and launches on Sunday 10 January. **[Get early access](https://nopular.com)** to play before then.
+Licensed under the [Apache License 2.0](LICENSE).

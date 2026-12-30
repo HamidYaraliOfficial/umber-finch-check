@@ -1,0 +1,12 @@
+Umber Finch Check — extended edition
+
+Extended edition author and maintainer: Hamid Yarali
+Repository: https://github.com/HamidYaraliOfficial/umber-finch-check
+
+The original diagnostic implementation and initial write-up were credited to Rokas in the source README. The extended edition retains that attribution and the research/community credits in docs/SOURCES.md.
+
+The dashboard, multilingual documentation, local web server, launcher adapters, security documentation and CI additions in this extended edition are maintained by Hamid Yarali.
+
+This project is an independent community diagnostic and is not affiliated with Anthropic.
+
+Licensed under the Apache License, Version 2.0. See LICENSE.

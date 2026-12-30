@@ -1,0 +1,12 @@
+# Changelog
+
+## Extended edition — 30 December 2026
+
+- Added a local browser dashboard with English, Persian and Simplified Chinese interface labels.
+- Added a loopback-only Python HTTP server with Host/Origin checks, a fixed scan endpoint, request-size limits, a process lock and a subprocess timeout.
+- Added Windows BAT launchers, Unix shell launchers and double-click macOS command launchers.
+- Added optional Node.js, PHP and Rust launch adapters that reuse the single Python scanner implementation.
+- Added detailed English, Persian and Simplified Chinese documentation.
+- Added explicit authentication-flow and security/privacy documentation.
+- Added dashboard security tests and a Python 3.9–3.13 cross-platform GitHub Actions matrix.
+- Preserved the original research attribution, version references and community acknowledgements.

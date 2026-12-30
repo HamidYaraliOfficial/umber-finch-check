@@ -10,3 +10,7 @@
 - Added explicit authentication-flow and security/privacy documentation.
 - Added dashboard security tests and a Python 3.9–3.13 cross-platform GitHub Actions matrix.
 - Preserved the original research attribution, version references and community acknowledgements.
+- Added source-accurate system architecture and scan-workflow diagrams to the multilingual README.
+- Added automated XML/SVG validation for both architecture diagrams.
+- Stable Release workflow now runs scanner and dashboard regression tests before publishing.
+- GHCR publication is now gated on successful CI and checks out the exact tested commit.

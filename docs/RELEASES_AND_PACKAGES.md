@@ -15,12 +15,7 @@ The first stable publication is triggered by the release-marked main commit. The
 3. calculates SHA-256 checksums for both archives;
 4. creates or updates the GitHub Release and uploads the three assets.
 
-The workflow can also be started manually:
-
-1. Open [Actions → Release](https://github.com/HamidYaraliOfficial/umber-finch-check/actions/workflows/release.yml).
-2. Select **Run workflow**.
-3. Enter a tag such as v1.0.0.
-4. Run the workflow from main.
+The workflow is not manually dispatchable: a stable release is created only after the full **Tests** workflow completes successfully for a release-marked commit on main. The release tag is read from the project version in pyproject.toml.
 
 The workflow requires contents: write so GITHUB_TOKEN can create the release and tag.
 
@@ -38,7 +33,7 @@ The container contains only the scanner entry point and the original Python scan
 
 ### Publication
 
-The Release workflow starts only after the full **Tests** workflow succeeds on a release-marked commit. GHCR publication then starts only after the Release workflow succeeds, checks out that exact released commit and derives the image version from pyproject.toml. The package workflow can additionally be started manually from [Actions → Publish GHCR Container Package](https://github.com/HamidYaraliOfficial/umber-finch-check/actions/workflows/publish-container.yml) for a maintainer-controlled rebuild.
+The Release workflow starts only after the full **Tests** workflow succeeds on a release-marked commit. GHCR publication then starts only after the Release workflow succeeds, checks out that exact released commit and derives the image version from pyproject.toml. The package workflow is intentionally not manually dispatchable: it runs only after a successful GitHub Release, checks out that exact released commit and publishes the version, main, latest and commit-SHA tags.
 
 The workflow uses the repository-scoped GITHUB_TOKEN with packages: write. No personal access token or repository secret is required for this workflow.
 

@@ -33,6 +33,14 @@ Umber Finch Check examines **local Claude Desktop application files, saved recor
 
 The program is intended to help a device owner understand what the evidence on that computer supports. It does **not** determine the contents of any report, prove that a report contained particular data, or establish that a missing trace means the check never ran.
 
+### Architecture and scan workflow
+
+These diagrams are based on the current source code. The Python scanner is the single diagnostic engine; Node.js, PHP and Rust are optional launch adapters. The Glistening Summit timestamp summary is reported separately from the primary Umber Finch verdict.
+
+![Umber Finch Check system architecture](docs/images/architecture.svg)
+
+![Umber Finch Check scanning workflow](docs/images/scan-workflow.svg)
+
 ### What the result means
 
 | Result | Evidence | Interpretation |
@@ -382,6 +390,14 @@ Umber Finch Check فایل‌های محلی برنامه Claude Desktop، رک�
 - **Glistening Summit:** نشانگری جداگانه که به کد وب Claude نسبت داده شده است. ابزار دو کلید را از پوشه Local Storage/leveldb می‌خواند و فقط زمان‌های قابل‌تشخیص را نشان می‌دهد. نتیجه این بخش هیچ تغییری در نتیجه Umber Finch ایجاد نمی‌کند.
 
 هدف ابزار این است که به مالک دستگاه کمک کند بفهمد شواهد باقی‌مانده روی همان دستگاه چه چیزی را پشتیبانی می‌کنند. این ابزار محتوای گزارش ارسالی را بازیابی نمی‌کند، ثابت نمی‌کند چه داده‌هایی ارسال شده‌اند و نبودن یک فایل را به معنای عدم اجرای قطعی بررسی تلقی نمی‌کند.
+
+### معماری سامانه و جریان اسکن
+
+نمودارهای زیر معماری واقعی کد را نشان می‌دهند: موتور اصلی اسکن در Python اجرا می‌شود، راه‌اندازهای Node.js، PHP و Rust فقط آن را فراخوانی می‌کنند و گزارش Glistening Summit جدا از نتیجهٔ اصلی Umber Finch ارائه می‌شود.
+
+![معماری سامانه Umber Finch Check](docs/images/architecture.svg)
+
+![جریان اجرای اسکن Umber Finch Check](docs/images/scan-workflow.svg)
 
 ## ۲. نتیجه‌ها چگونه تفسیر می‌شوند؟
 
@@ -736,6 +752,14 @@ Umber Finch Check 会检查 Claude Desktop 的本地应用文件、保存记录�
 - **Glistening Summit：**独立的辅助指示，与 Claude 网页代码中的一项检查有关。工具读取 Local Storage/leveldb 中的两个键，并单独显示可识别的时间戳。该结果不会改变 Umber Finch 的主要结论。
 
 本项目旨在帮助设备所有者理解本机现存证据能够支持什么结论。它不会还原报告正文，不会证明报告包含了哪些具体数据，也不会把本地记录缺失当作该检查从未运行的证明。
+
+### 系统架构与扫描流程
+
+下方图示对应当前源代码：Python 是唯一的诊断引擎；Node.js、PHP 和 Rust 仅作为可选启动适配器；Glistening Summit 时间摘要与 Umber Finch 主判定分开显示。
+
+![Umber Finch Check 系统架构](docs/images/architecture.svg)
+
+![Umber Finch Check 扫描流程](docs/images/scan-workflow.svg)
 
 ## 2. 结果说明
 

@@ -24,5 +24,8 @@ license = { text = "Apache-2.0" }
 authors = [{ name = "Hamid Yarali" }]
 dependencies = []
 
+[project.scripts]
+umber-finch-check = "umber_finch_check:main"
+
 [tool.setuptools]
 py-modules = ["umber_finch_check"]

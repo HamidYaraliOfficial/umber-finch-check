@@ -17,3 +17,4 @@
 - Release publication now waits for the full cross-platform Tests workflow to succeed.
 - GHCR publication starts only after the stable GitHub Release succeeds and uses that exact release commit.
 - Container examples now explicitly document which host files must be mounted for app.asar inspection.
+- Declared the `umber-finch-check` console entry point so the documented `pip install .` / `umber-finch-check --help` workflow installs a working command.

@@ -23,7 +23,7 @@ jobs:
       - name: Verify main is the exact tested commit
         shell: bash
         env:
-          TESTED_SHA: \${{ github.event.workflow_run.head_sha }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           actual="$(git rev-parse HEAD)"
           echo "Tested commit: $TESTED_SHA"
@@ -56,8 +56,8 @@ jobs:
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
-          username: \${{ github.actor }}
-          password: \${{ secrets.GITHUB_TOKEN }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate image tags and OCI metadata
         id: meta
@@ -67,7 +67,7 @@ jobs:
           tags: |
             type=raw,value=main
             type=raw,value=latest
-            type=raw,value=v\${{ steps.version.outputs.version }}
+            type=raw,value=v${{ steps.version.outputs.version }}
             type=sha,prefix=sha-
 
       - name: Build and publish multi-platform image
@@ -77,7 +77,7 @@ jobs:
           file: ./Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: \${{ steps.meta.outputs.tags }}
-          labels: \${{ steps.meta.outputs.labels }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

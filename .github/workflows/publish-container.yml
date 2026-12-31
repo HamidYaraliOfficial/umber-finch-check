@@ -15,23 +15,22 @@ jobs:
     if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - name: Check out main by ref
-        uses: actions/checkout@v4
-        with:
-          ref: refs/heads/main
-
-      - name: Verify main is the exact tested commit
+      - name: Download the exact source snapshot tested and released
         shell: bash
         env:
-          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          actual="$(git rev-parse HEAD)"
-          echo "Tested commit: $TESTED_SHA"
-          echo "Checked-out main: $actual"
-          if [ "$actual" != "$TESTED_SHA" ]; then
-            echo "::error::Main moved after CI; refusing to publish an untested image."
-            exit 1
-          fi
+          set -euo pipefail
+          mkdir source
+          curl --fail --location --retry 3 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" \
+            --output source.tar.gz
+          tar -xzf source.tar.gz --strip-components=1 -C source
+          rm source.tar.gz
+          echo "Preparing container from released commit: $SOURCE_SHA"
 
       - name: Set up Python for package metadata
         uses: actions/setup-python@v5
@@ -40,6 +39,7 @@ jobs:
 
       - name: Read package version
         id: version
+        working-directory: source
         shell: bash
         run: |
           python - <<'PY' >> "$GITHUB_OUTPUT"
@@ -73,8 +73,8 @@ jobs:
       - name: Build and publish multi-platform image
         uses: docker/build-push-action@v6
         with:
-          context: .
-          file: ./Dockerfile
+          context: ./source
+          file: ./source/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}

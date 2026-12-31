@@ -14,11 +14,24 @@ jobs:
     if: github.event.workflow_run.conclusion == 'success' && contains(github.event.workflow_run.head_commit.message, '[release]')
     runs-on: ubuntu-latest
     steps:
-      - name: Check out the exact tested commit
+      - name: Check out main by ref
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: refs/heads/main
           fetch-depth: 0
+
+      - name: Verify main is the exact tested commit
+        shell: bash
+        env:
+          TESTED_SHA: \${{ github.event.workflow_run.head_sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          echo "Tested commit: $TESTED_SHA"
+          echo "Checked-out main: $actual"
+          if [ "$actual" != "$TESTED_SHA" ]; then
+            echo "::error::Main moved after CI; refusing to publish an untested commit."
+            exit 1
+          fi
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -47,24 +60,24 @@ jobs:
       - name: Build source archives and checksums
         shell: bash
         env:
-          RELEASE_TAG: ${{ format('v{0}', steps.version.outputs.version) }}
+          RELEASE_TAG: \${{ format('v{0}', steps.version.outputs.version) }}
         run: |
           set -euo pipefail
           mkdir -p dist
-          git archive --format=zip --prefix="umber-finch-check-${RELEASE_TAG}/" HEAD \
-            -o "dist/umber-finch-check-${RELEASE_TAG}.zip"
-          git archive --format=tar --prefix="umber-finch-check-${RELEASE_TAG}/" HEAD \
-            | gzip -n > "dist/umber-finch-check-${RELEASE_TAG}.tar.gz"
+          git archive --format=zip --prefix="umber-finch-check-$RELEASE_TAG/" HEAD \
+            -o "dist/umber-finch-check-$RELEASE_TAG.zip"
+          git archive --format=tar --prefix="umber-finch-check-$RELEASE_TAG/" HEAD \
+            | gzip -n > "dist/umber-finch-check-$RELEASE_TAG.tar.gz"
           cd dist
-          sha256sum "umber-finch-check-${RELEASE_TAG}.zip" \
-            "umber-finch-check-${RELEASE_TAG}.tar.gz" > SHA256SUMS.txt
+          sha256sum "umber-finch-check-$RELEASE_TAG.zip" \
+            "umber-finch-check-$RELEASE_TAG.tar.gz" > SHA256SUMS.txt
 
       - name: Create GitHub Release and upload assets
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: ${{ format('v{0}', steps.version.outputs.version) }}
-          target_commitish: ${{ github.event.workflow_run.head_sha }}
-          name: Umber Finch Check v${{ steps.version.outputs.version }}
+          tag_name: \${{ format('v{0}', steps.version.outputs.version) }}
+          target_commitish: \${{ github.event.workflow_run.head_sha }}
+          name: Umber Finch Check v\${{ steps.version.outputs.version }}
           generate_release_notes: true
           draft: false
           prerelease: false

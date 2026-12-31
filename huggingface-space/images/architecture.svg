@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Umber Finch Check system architecture</title>
+  <desc id="desc">Local-only read-only diagnostic architecture. Platform launchers start a Python scanner, which reads selected Claude Desktop files and produces an evidence-based local report. An optional dashboard is restricted to loopback.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071426"/><stop offset="1" stop-color="#0b2037"/></linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#102c49"/><stop offset="1" stop-color="#0b1c31"/></linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#12b8ec"/><stop offset="1" stop-color="#45e0d1"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="9" refY="6" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#52d9f4" stroke-width="2"/></marker>
+    <style>
+      .h{font:700 34px Arial,sans-serif;fill:#eff8ff}.sub{font:400 18px Arial,sans-serif;fill:#9ebbd1}
+      .pt{font:700 22px Arial,sans-serif;fill:#f4faff}.st{font:700 16px Arial,sans-serif;fill:#73e5f5}
+      .tx{font:400 16px Arial,sans-serif;fill:#d0dfec}.sm{font:400 14px Arial,sans-serif;fill:#a9c2d5}
+      .card{fill:url(#panel);stroke:#1d6b91;stroke-width:2}.line{fill:none;stroke:#52d9f4;stroke-width:3;marker-end:url(#arrow)}
+      .pill{fill:#0a3551;stroke:#277da1;stroke-width:1.5}.check{fill:#55dfc2}
+    </style>
+  </defs>
+  <rect width="1600" height="1000" rx="26" fill="url(#bg)"/>
+  <path d="M0 150H1600M0 845H1600" stroke="#16445f" stroke-width="1"/>
+  <text x="64" y="72" class="h">UMBER FINCH CHECK</text>
+  <text x="66" y="108" class="sub">System architecture • local evidence • read-only analysis • local reporting</text>
+  <rect x="1195" y="42" width="340" height="52" rx="26" fill="#073b46" stroke="#41d8c6"/>
+  <circle cx="1224" cy="68" r="7" class="check"/><text x="1244" y="75" class="st">NO CLOUD SCAN / NO UPLOAD</text>
+
+  <rect x="55" y="185" width="300" height="480" rx="22" class="card"/>
+  <text x="82" y="228" class="pt">1. Invocation layer</text>
+  <text x="82" y="259" class="sm">The operator starts one local tool</text>
+  <rect x="82" y="285" width="246" height="76" rx="13" class="pill"/>
+  <text x="102" y="315" class="st">Native launchers</text>
+  <text x="102" y="340" class="tx">Windows • macOS • Linux</text>
+  <rect x="82" y="376" width="246" height="76" rx="13" class="pill"/>
+  <text x="102" y="406" class="st">Optional wrappers</text>
+  <text x="102" y="431" class="tx">Node.js • PHP • Rust</text>
+  <rect x="82" y="467" width="246" height="76" rx="13" class="pill"/>
+  <text x="102" y="497" class="st">User interfaces</text>
+  <text x="102" y="522" class="tx">CLI • local web dashboard</text>
+  <text x="82" y="596" class="sm">Wrappers delegate to the Python</text>
+  <text x="82" y="618" class="sm">scanner; they do not reimplement it.</text>
+
+  <rect x="395" y="185" width="330" height="480" rx="22" class="card"/>
+  <text x="422" y="228" class="pt">2. Local evidence</text>
+  <text x="422" y="259" class="sm">Read from the current device only</text>
+  <rect x="422" y="285" width="276" height="62" rx="12" class="pill"/>
+  <text x="442" y="312" class="st">Application archive</text><text x="442" y="334" class="tx">app.asar • fixed marker check</text>
+  <rect x="422" y="359" width="276" height="62" rx="12" class="pill"/>
+  <text x="442" y="386" class="st">Saved JSON records</text><text x="442" y="408" class="tx">umber-finch*.json</text>
+  <rect x="422" y="433" width="276" height="62" rx="12" class="pill"/>
+  <text x="442" y="460" class="st">Feature cache</text><text x="442" y="482" class="tx">fcache • saved switch state</text>
+  <rect x="422" y="507" width="276" height="62" rx="12" class="pill"/>
+  <text x="442" y="534" class="st">Application logs</text><text x="442" y="556" class="tx">plain text • gzip-compressed</text>
+  <rect x="422" y="581" width="276" height="62" rx="12" class="pill"/>
+  <text x="442" y="608" class="st">Local Storage / LevelDB</text><text x="442" y="630" class="tx">.ldb • .sst • .log (Summit keys)</text>
+
+  <rect x="765" y="185" width="420" height="480" rx="22" class="card"/>
+  <text x="792" y="228" class="pt">3. Python diagnostic engine</text>
+  <text x="792" y="259" class="sm">Single source of parsing and verdict logic</text>
+  <rect x="792" y="285" width="366" height="70" rx="13" fill="#0c3b50" stroke="#20b9d1"/>
+  <text x="812" y="315" class="st">Path discovery</text><text x="812" y="338" class="tx">Windows • macOS • Linux</text>
+  <rect x="792" y="369" width="366" height="70" rx="13" fill="#0c3b50" stroke="#20b9d1"/>
+  <text x="812" y="399" class="st">Bounded parsing</text><text x="812" y="422" class="tx">JSON • fcache • logs • app.asar • LevelDB</text>
+  <rect x="792" y="453" width="366" height="70" rx="13" fill="#0c3b50" stroke="#20b9d1"/>
+  <text x="812" y="483" class="st">Privacy-aware extraction</text><text x="812" y="506" class="tx">Selected timestamps and matching evidence only</text>
+  <rect x="792" y="537" width="366" height="92" rx="13" fill="#103d4a" stroke="#4bd8bc"/>
+  <text x="812" y="568" class="st">Evidence evaluator</text><text x="812" y="593" class="tx">Primary Umber Finch verdict</text>
+  <text x="812" y="615" class="sm">Glistening Summit summary is separate</text>
+
+  <rect x="1225" y="185" width="320" height="480" rx="22" class="card"/>
+  <text x="1252" y="228" class="pt">4. Local results</text>
+  <text x="1252" y="259" class="sm">No remote reporting service</text>
+  <rect x="1252" y="285" width="266" height="58" rx="12" fill="#123d48" stroke="#4bd8bc"/>
+  <circle cx="1274" cy="314" r="7" class="check"/><text x="1292" y="320" class="tx">IT STARTED</text>
+  <rect x="1252" y="354" width="266" height="58" rx="12" fill="#123d48" stroke="#4bd8bc"/>
+  <circle cx="1274" cy="383" r="7" class="check"/><text x="1292" y="389" class="tx">IT WAS ACTIVATED</text>
+  <rect x="1252" y="423" width="266" height="58" rx="12" fill="#123d48" stroke="#4bd8bc"/>
+  <circle cx="1274" cy="452" r="7" class="check"/><text x="1292" y="458" class="tx">IT RAN</text>
+  <rect x="1252" y="492" width="266" height="58" rx="12" class="pill"/>
+  <circle cx="1274" cy="521" r="7" fill="#5bb8ef"/><text x="1292" y="527" class="tx">NO TRACE FOUND</text>
+  <rect x="1252" y="561" width="266" height="58" rx="12" fill="#493719" stroke="#e8b44d"/>
+  <circle cx="1274" cy="590" r="7" fill="#f3c35f"/><text x="1292" y="596" class="tx">UNCLEAR / COULD NOT CHECK</text>
+
+  <path d="M355 425H388" class="line"/><path d="M725 425H758" class="line"/><path d="M1185 425H1218" class="line"/>
+
+  <rect x="55" y="700" width="1490" height="112" rx="20" fill="#0b2338" stroke="#215a78" stroke-width="2"/>
+  <text x="82" y="740" class="pt">Optional dashboard security boundary</text>
+  <text x="82" y="775" class="tx">127.0.0.1 only</text>
+  <text x="290" y="775" class="tx">Host / Origin validation</text>
+  <text x="565" y="775" class="tx">Empty JSON request only</text>
+  <text x="850" y="775" class="tx">Single-scan lock</text>
+  <text x="1075" y="775" class="tx">120 s timeout • shell=False</text>
+  <text x="82" y="795" class="sm">The dashboard is a local HTTP interface, not a login service; it is not intended for remote exposure.</text>
+
+  <rect x="55" y="852" width="1490" height="95" rx="20" fill="#092b36" stroke="#25a996" stroke-width="2"/>
+  <text x="82" y="891" class="st">READ-ONLY INTENT</text><text x="270" y="891" class="tx">No intentional file modification</text>
+  <text x="645" y="891" class="st">NO ACCOUNT SYSTEM</text><text x="865" y="891" class="tx">No login • no OAuth • no API tokens</text>
+  <text x="82" y="922" class="sm">The scanner reads local artefacts; it does not upload them. Local diagnostic output may still contain paths, versions or timestamps—review before sharing.</text>
+</svg>
